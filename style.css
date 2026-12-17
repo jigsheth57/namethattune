@@ -112,3 +112,21 @@ kbd { background: var(--gold); color: #000; border-radius: .4vw; padding: 0 .6vw
 .final { display: flex; gap: 5vw; } .final .team { min-width: 34vw; }
 .final .score { font-size: 28vh; } .winner { font-size: 6vw; color: var(--gold); text-shadow: 0 0 3vh var(--saffron); animation: pulse .7s infinite alternate; }
 .over-buttons { display: flex; gap: 3vw; }
+
+/* ---------- lobby + host QR ---------- */
+.lobby-title { font-size: 8vw; color: var(--gold); text-shadow: 0 .6vh 0 #7a1030; }
+.lobby-mode { font-family: "Trebuchet MS", sans-serif; font-weight: bold; font-size: 2.4vw; color: var(--pink); letter-spacing: .08em; }
+.lobby-body { display: flex; align-items: center; gap: 4vw; }
+.qr-card { background: #fff; padding: 1.2vw; border-radius: 1.6vw; border: .6vw solid var(--gold); box-shadow: 0 0 5vw rgba(255,180,50,.5); width: 38vh; height: 38vh; }
+.qr-card svg { width: 100%; height: 100%; display: block; }
+.qr-card.small { width: 36vh; height: 36vh; }
+.qr-none { color: #333; font-family: "Trebuchet MS", sans-serif; font-size: 2vw; padding-top: 30%; }
+.lobby-info { text-align: left; max-width: 46vw; display: flex; flex-direction: column; gap: 2.4vh; }
+.steps { font-family: "Trebuchet MS", sans-serif; font-size: 2.3vw; line-height: 1.3; padding-left: 3vw; }
+.steps li { margin-bottom: 1vh; } .steps b { color: var(--gold); }
+.host-status { font-size: 3.4vw; padding: 1vh 2vw; border-radius: 1.2vw; background: rgba(0,0,0,.4); border: .3vw dashed var(--gold2); color: var(--gold); display: inline-block; }
+.host-status.ok { border-style: solid; border-color: #3ddc84; color: #3ddc84; }
+.lobby-url { font-family: "Courier New", monospace; font-size: 1.5vw; opacity: .7; }
+.qrpop { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(20,0,8,.9); }
+.qrpop[hidden] { display: none; }
+.qrpop-card { display: flex; flex-direction: column; align-items: center; gap: 2vh; }

@@ -35,7 +35,31 @@
     </button>
   </div>
   <p id="warn" class="warn" hidden></p>
-  <p class="hint">Keys in game: <kbd>1</kbd> Team 1 ✓ &nbsp; <kbd>2</kbd> Team 2 ✓ &nbsp; <kbd>S</kbd> Skip &nbsp; <kbd>R</kbd> Replay &nbsp; <kbd>H</kbd> Show/hide answer &nbsp; <kbd>Space</kbd> Pause</p>
+  <p class="hint">Keys in game: <kbd>1</kbd> Team 1 ✓ &nbsp; <kbd>2</kbd> Team 2 ✓ &nbsp; <kbd>S</kbd> Skip &nbsp; <kbd>R</kbd> Replay &nbsp; <kbd>H</kbd> Show/hide answer &nbsp; <kbd>Q</kbd> Host QR &nbsp; <kbd>Space</kbd> Pause</p>
+</main>
+
+<!-- ============ LOBBY (QR code for the host's phone) ============ -->
+<main id="lobby" class="screen">
+  <div class="mandala"></div>
+  <h2 class="lobby-title">📱 Scan to be the Host</h2>
+  <div class="lobby-mode" id="lobby-mode"></div>
+  <div class="lobby-body">
+    <div class="qr-card" id="qr"></div>
+    <div class="lobby-info">
+      <ol class="steps">
+        <li>Join the <b>same Wi-Fi</b> as this computer</li>
+        <li>Scan the code with your <b>phone camera</b></li>
+        <li>You'll see each <b>answer</b> on your phone — tap the team that gets it first!</li>
+      </ol>
+      <div class="host-status" id="host-status">⏳ Waiting for host to scan…</div>
+      <div class="lobby-url" id="lobby-url"></div>
+    </div>
+  </div>
+  <div class="over-buttons">
+    <button class="btn big" id="lobbyStart">▶ Start Game</button>
+    <button class="btn big aux" id="lobbyBack">← Back</button>
+  </div>
+  <p class="hint">Start from here or from the phone · press <kbd>Enter</kbd> · reopen this code in-game with <kbd>Q</kbd></p>
 </main>
 
 <!-- ============ GAME ============ -->
@@ -84,6 +108,12 @@
   </div>
 </main>
 
+<div class="qrpop" id="qrpop" hidden>
+  <div class="qrpop-card"><div class="qr-card small" id="qr2"></div><div class="host-status" id="qr-status"></div>
+  <button class="btn aux" id="qrClose">Close <small>[Q]</small></button></div>
+</div>
+
+<script src="vendor/qrcode.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

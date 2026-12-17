@@ -6,9 +6,13 @@ the **song, the singer, or the movie** scores a point. Whoever has the most poin
 It's built for a living-room TV: everything (timer, scores, buttons) is large enough to read from across a 12-foot room,
 and it runs entirely on your own computer — no accounts, no internet needed once the songs are downloaded.
 
-| Menu | In game | Answer revealed (host) |
+| Menu | In game | Answer revealed (on the TV) |
 |---|---|---|
 | ![Menu](docs/menu.png) | ![Game](docs/game.png) | ![Answer](docs/answer.png) |
+
+| Host QR code (TV) | Host's phone (index card) |
+|---|---|
+| ![Lobby](docs/lobby.png) | <img src="docs/host-phone.png" width="260"> |
 
 ## Purpose
 - Fun, fast-paced trivia for Bollywood music fans of the 70s, 80s and 90s.
@@ -31,16 +35,29 @@ python3 serve.py                  # then open http://localhost:8000
 ```
 Use Chrome or Safari and go full screen (F11, or ⌃⌘F on a Mac) on the TV. Click anywhere once so the browser allows sound.
 
+## Host from your phone (recommended)
+After you pick a level, the TV shows a **unique QR code** for that game.
+1. Put your phone on the **same Wi‑Fi** as the computer running `serve.py`.
+2. Scan the QR code with the phone camera — it opens the host page. The TV shows **✅ Host connected**.
+3. Tap **Start Game** on the phone (or on the TV / press Enter).
+4. Each tune's **answer (song, movie, singer) appears on an index card** on your phone — the TV never shows it.
+5. When a team gets it first, tap their big button: **+1 point**, and the next tune starts. Also **Skip**, **Replay** and **Pause**.
+
+Notes: *Play Again* keeps the same phone connected; *Back/Menu* ends the session. Press **Q** on the TV to bring the QR back during a game.
+A phone can't be connected? Choose **Start without phone** and use the keyboard instead (below).
+The QR link contains a random secret key for that game only, and the server only accepts host commands that carry it.
+`serve.py` listens on your local network so the phone can reach it — only run it on a Wi‑Fi you trust.
+
 ## How to play
 1. On the menu, type the two team names and pick **Easy** or **Advanced**.
-2. A fanfare plays, then a 3‑2‑1 countdown, and the **120-second** clock starts.
+2. Scan the QR code with your phone (optional — see above), then start. A fanfare plays, then a 3‑2‑1 countdown, and the **120-second** clock starts.
 3. A tune plays. Teams shout out the song name, singer, or movie.
-4. The host decides who answered first and correctly:
+4. The host decides who answered first and correctly (on the phone, or with the keyboard):
    - **1** (or the left button) → point for Team 1
    - **2** (or the right button) → point for Team 2
    - **S** → skip the tune (nobody scores)
    - **R** → replay the same clip
-   - **H** → show the answer (button becomes **Hide** — press again to hide it early; otherwise it hides itself after 5 seconds)
+   - **H** → show the answer on the TV (button becomes **Hide** — press again to hide it early; otherwise it hides itself after 5 seconds)
    - **Space** → pause / resume
 5. After each point or skip, the answer flashes briefly and the next tune starts automatically.
 6. When time runs out, the winner is announced. Hit **Play Again** for a new shuffle.
@@ -57,6 +74,8 @@ The clock beeps and turns red for the last 10 seconds.
 | File | Purpose |
 |---|---|
 | `index.html`, `style.css`, `game.js` | The game (Bollywood-themed UI, timer, scoring, synthesized sounds) |
-| `serve.py` | Tiny local web server (also tells the game which songs are downloaded) |
+| `host.html`, `host.js`, `host.css` | The host's phone page (answer index card + scoring buttons) |
+| `serve.py` | Local web server; also relays messages between the TV and the host's phone |
+| `vendor/qrcode.js` | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) for drawing the QR code offline |
 | `download.py`, `songs_lib.py` | yt-dlp downloader and song-list parser |
 | `songs.txt` | The song list |

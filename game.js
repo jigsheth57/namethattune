@@ -80,8 +80,8 @@ async function playTune() {
   const song = queue[qi++];
   if (!song) { endGame(); return; }
   current = song; clipInfo = null;
+  renderBadge(); publish();
   $("stage-text").textContent = "🎧 Loading…";
-  $("round-badge").textContent = `Tune #${qi}`;
   loadBuffer(queue[qi]).catch(() => {});             // preload next
   loadBuffer(queue[qi + 1] || song).catch(() => {});
   try {
@@ -114,21 +114,31 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">"
 const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id)); };
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-async function beginGame(m) {
+let phase = "menu";          // menu | lobby | countdown | playing | paused | over
+async function setupGame(m) {                          // reset everything for a fresh game
   if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); }
   await ctx.resume();
   mode = m;
   const ids = new Set(DATA.available[mode]);
   queue = shuffle(DATA.songs[mode].filter((s) => ids.has(s.id))); qi = 0;
-  if (!queue.length) { $("warn").hidden = false; return; }
+  if (!queue.length) { $("warn").hidden = false; return false; }
   names = [$("name1").value.trim() || "Team 1", $("name2").value.trim() || "Team 2"];
-  scores = [0, 0]; remaining = GAME_SECONDS; paused = false; running = false; current = null; clipInfo = null;
+  scores = [0, 0]; remaining = GAME_SECONDS; paused = false; running = false; current = null; clipInfo = null; lastResult = null;
   $("tn1").textContent = names[0]; $("tn2").textContent = names[1]; $("bn1").textContent = names[0]; $("bn2").textContent = names[1];
   $("mode-badge").textContent = mode === "easy" ? "🎵 EASY · 10 sec" : "🔥 ADVANCED · 3 sec";
   $("round-badge").textContent = ""; $("answer").hidden = true; $("stage-text").textContent = "Get ready…";
-  setHost(false); renderScores(); renderTimer(); show("game");
+  setHost(false); renderScores(); renderTimer();
   loadBuffer(queue[0]).catch(() => {});
+  return true;
+}
 
+async function beginGame(m) {                          // menu click -> lobby with QR code
+  if (!(await setupGame(m))) return;
+  await openLobby();
+}
+
+async function runGame() {                             // fanfare, 3-2-1, then play
+  closeLobby(); show("game"); phase = "countdown"; publish();
   const dur = startFanfare();                         // starting sound
   const cd = $("countdown");
   for (const n of ["3", "2", "1", "GO!"]) {
@@ -137,7 +147,7 @@ async function beginGame(m) {
     await sleep(n === "GO!" ? 700 : Math.max(700, dur * 1000 / 4));
   }
   cd.hidden = true;
-  running = true; lastTick = performance.now();
+  running = true; phase = "playing"; lastTick = performance.now();
   timerHandle = setInterval(tick, 100);
   playTune();
 }
@@ -151,6 +161,7 @@ function tick() {
   renderTimer();
   const sec = Math.ceil(remaining);
   if (sec <= 10 && sec !== lastShownSecond && !paused) beep(sec <= 3 ? 1100 : 800, 0.08);
+  if (sec !== lastShownSecond) publish();
   lastShownSecond = sec;
 }
 function renderTimer() {
@@ -163,6 +174,7 @@ function mark(team) {                                  // team: 0 or 1, or -1 fo
   if (!running || paused || !current) return;
   const song = current;
   setHost(false);
+  lastResult = { team, title: song.title, round: qi, seq: ++resultSeq };
   if (team >= 0) {
     scores[team]++; renderScores(); cheer();
     const el = $("team" + (team + 1)); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 600);
@@ -183,31 +195,115 @@ function toggleHost() {
 function togglePause() {
   if (!running) return;
   paused = !paused; $("pause").hidden = !paused;
+  phase = paused ? "paused" : "playing"; publish();
   paused ? ctx.suspend() : ctx.resume();
 }
 function endGame() {
   if (!running) return;
-  running = false; clearInterval(timerHandle); stopClip(); current = null; gong();
+  running = false; phase = "over"; clearInterval(timerHandle); stopClip(); current = null; gong();
   clearTimeout(answerHide); $("answer").hidden = true; setHost(false);
   $("pause").hidden = true;
   $("fn1").textContent = names[0]; $("fn2").textContent = names[1]; $("fs1").textContent = scores[0]; $("fs2").textContent = scores[1];
   $("winner").textContent = scores[0] === scores[1] ? "🤝 It's a tie! Sudden death?" : `🏆 ${names[scores[0] > scores[1] ? 0 : 1]} wins!`;
-  show("over");
+  show("over"); publish();
 }
 
 // ---------------- wiring ----------------
 $("btn1").onclick = () => mark(0); $("btn2").onclick = () => mark(1);
 $("btnSkip").onclick = () => mark(-1); $("btnReplay").onclick = replay; $("btnHost").onclick = toggleHost;
-$("again").onclick = () => beginGame(mode);
-$("home").onclick = () => { show("menu"); loadSongs(); };
+$("again").onclick = async () => { if (await setupGame(mode)) runGame(); };   // same session: host phone stays connected
+$("home").onclick = () => { closeSession(); show("menu"); loadSongs(); };
+$("lobbyStart").onclick = () => runGame();
+$("lobbyBack").onclick = () => { closeSession(); show("menu"); loadSongs(); };
+$("qrClose").onclick = () => toggleQrPop(false);
 document.querySelectorAll(".mode").forEach((b) => (b.onclick = () => beginGame(b.dataset.mode)));
 document.addEventListener("keydown", (e) => {
   if (e.target.tagName === "INPUT") return;
   const k = e.key.toLowerCase();
+  if (phase === "lobby") { if (k === "enter") runGame(); return; }
+  if (k === "q") { toggleQrPop(); return; }
   if (k === "1") mark(0); else if (k === "2") mark(1); else if (k === "s") mark(-1);
   else if (k === "r") replay(); else if (k === "h") toggleHost();
   else if (k === " ") { e.preventDefault(); togglePause(); }
 });
+
+// ---------------- host phone (QR code + live link) ----------------
+let session = null, lastResult = null, resultSeq = 0, lastCmd = 0, hostConnected = false, pollHandle = null, hbHandle = null, hostUrl = "";
+
+async function openSession() {
+  closeSession();
+  try {
+    session = await (await fetch("/api/session", { method: "POST", body: "{}" })).json();
+    let base = location.origin;
+    if (/^(localhost|127\.|\[?::1)/.test(location.hostname)) {   // a phone can't reach "localhost" - use this machine's LAN address
+      base = (await (await fetch("/api/info")).json()).lan;
+    }
+    hostUrl = `${base}/host.html?s=${session.id}&k=${session.hostKey}`;
+    lastCmd = 0; hostConnected = false;
+    pollHandle = setInterval(pollHost, 500);
+    hbHandle = setInterval(publish, 2000);            // heartbeat + resync
+  } catch (e) { console.warn("host session unavailable", e); session = null; hostUrl = ""; }
+}
+function closeSession() {
+  clearInterval(pollHandle); clearInterval(hbHandle); session = null; hostUrl = ""; hostConnected = false; lastCmd = 0;
+}
+function renderQR(el) {
+  if (!hostUrl || typeof qrcode !== "function") { el.innerHTML = "<p class='qr-none'>Phone host unavailable<br>(play with the keyboard)</p>"; return; }
+  const qr = qrcode(0, "M"); qr.addData(hostUrl); qr.make();
+  el.innerHTML = qr.createSvgTag({ cellSize: 8, margin: 3, scalable: true });
+}
+function renderHostStatus() {
+  const txt = hostConnected ? "✅ Host connected!" : "⏳ Waiting for host to scan…";
+  $("host-status").textContent = txt; $("host-status").classList.toggle("ok", hostConnected);
+  $("qr-status").textContent = txt;
+  $("lobbyStart").textContent = hostConnected ? "▶ Start Game" : "▶ Start without phone";
+  renderBadge();
+}
+function renderBadge() {
+  if (phase === "lobby" || phase === "menu") return;
+  $("round-badge").textContent = (qi ? `Tune #${qi}` : "") + (hostConnected ? "  📱" : "");
+}
+async function openLobby() {
+  await openSession();
+  phase = "lobby";
+  renderQR($("qr")); $("lobby-url").textContent = hostUrl ? hostUrl.replace(/\?.*/, "") : "";
+  $("lobby-mode").textContent = mode === "easy" ? "🎵 Easy · 10-second tunes" : "🔥 Advanced · 3-second tunes";
+  renderHostStatus(); show("lobby"); publish();
+}
+function closeLobby() { if (phase === "lobby") phase = "countdown"; toggleQrPop(false); }
+function toggleQrPop(on) {
+  const pop = $("qrpop"); on = on === undefined ? pop.hidden : on;
+  if (on && session) { renderQR($("qr2")); renderHostStatus(); }
+  pop.hidden = !on;
+}
+
+function publish() {
+  if (!session) return;
+  const s = {
+    phase, mode, names, scores, round: qi, timer: Math.max(0, Math.ceil(remaining)), total: GAME_SECONDS,
+    answer: current ? { title: current.title, movie: current.movie, singer: current.singer, year: current.year } : null,
+    last: lastResult,
+  };
+  fetch(`/api/session/${session.id}/state?key=${session.tvKey}`, { method: "POST", body: JSON.stringify(s) }).catch(() => {});
+}
+async function pollHost() {
+  if (!session) return;
+  let r;
+  try { r = await (await fetch(`/api/session/${session.id}/poll?key=${session.tvKey}&after=${lastCmd}`, { cache: "no-store" })).json(); } catch (e) { return; }
+  if (!r.cmds) return;
+  if (r.hostConnected !== hostConnected) {
+    hostConnected = r.hostConnected; renderHostStatus();
+    if (hostConnected) publish();                       // phone just joined: send it the current state
+  }
+  for (const c of r.cmds) { lastCmd = Math.max(lastCmd, c.n); handleHostCmd(c); }
+}
+function handleHostCmd(c) {
+  if (c.cmd === "start") { if (phase === "lobby") runGame(); return; }
+  if (c.cmd === "pause") { togglePause(); return; }
+  if (c.round !== qi) return;                           // stale tap from an earlier tune - ignore
+  if (c.cmd === "team1") mark(0); else if (c.cmd === "team2") mark(1);
+  else if (c.cmd === "skip") mark(-1); else if (c.cmd === "replay") replay();
+}
 
 async function loadSongs() {
   try {

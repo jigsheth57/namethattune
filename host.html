@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4a0418">
+<title>Name That Tune — Host</title>
+<link rel="stylesheet" href="host.css">
+</head>
+<body>
+<div id="banner" class="banner" hidden></div>
+
+<header class="hdr">
+  <div class="hteam t1"><span id="hn1">Team 1</span><b id="hs1">0</b></div>
+  <div class="htimer"><b id="htimer">--</b><span id="hround"></span></div>
+  <div class="hteam t2"><span id="hn2">Team 2</span><b id="hs2">0</b></div>
+</header>
+
+<!-- the live puzzle, on an index card -->
+<section class="card" id="card">
+  <div class="card-top"><span id="card-tag">HOST CARD</span><span class="pin"></span></div>
+  <div class="card-body" id="card-body"></div>
+</section>
+
+<div class="toast" id="toast" hidden></div>
+
+<footer class="btns" id="btns">
+  <button class="b team t1" id="b1">✓ <span id="bn1">Team 1</span></button>
+  <button class="b team t2" id="b2">✓ <span id="bn2">Team 2</span></button>
+  <button class="b aux" id="bskip">⏭ Skip</button>
+  <button class="b aux" id="breplay">↻ Replay</button>
+  <button class="b aux wide" id="bpause">⏸ Pause</button>
+  <button class="b start wide" id="bstart" hidden>▶ Start Game</button>
+</footer>
+
+<script src="host.js"></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+# Name That Tune - song list.  Format:  Title | Movie | Singer(s) | Year
+# [easy] = famous chart-toppers   [advanced] = deeper cuts (only 3 seconds of audio!)
+# Edit freely. Audio files are numbered by position within each section.
+# The YouTube search used for downloading is "<Title> <Movie> full video song".
+
+[easy]
+Kabhi Kabhie Mere Dil Mein | Kabhi Kabhie | Mukesh | 1976
+Dum Maro Dum | Hare Rama Hare Krishna | Asha Bhosle | 1971
+Chura Liya Hai Tumne Jo Dil Ko | Yaadon Ki Baaraat | Asha Bhosle, Mohammed Rafi | 1973
+Yeh Dosti Hum Nahin Todenge | Sholay | Kishore Kumar, Manna Dey | 1975
+Mehbooba Mehbooba | Sholay | R.D. Burman | 1975
+Tujhe Dekha To Ye Jaana Sanam | Dilwale Dulhania Le Jayenge | Kumar Sanu, Lata Mangeshkar | 1995
+Chaiyya Chaiyya | Dil Se | Sukhwinder Singh, Sapna Awasthi | 1998
+Ek Do Teen | Tezaab | Alka Yagnik | 1988
+Pehla Nasha | Jo Jeeta Wohi Sikandar | Udit Narayan, Sadhana Sargam | 1992
+Om Shanti Om | Karz | Kishore Kumar | 1980
+Main Shayar Badnaam | Namak Haraam | Kishore Kumar | 1973
+Zindagi Ek Safar Hai Suhana | Andaz | Kishore Kumar | 1971
+Kuch Kuch Hota Hai | Kuch Kuch Hota Hai | Udit Narayan, Alka Yagnik | 1998
+Dhak Dhak Karne Laga | Beta | Udit Narayan, Anuradha Paudwal | 1992
+Choli Ke Peeche Kya Hai | Khal Nayak | Alka Yagnik, Ila Arun | 1993
+Tip Tip Barsa Pani | Mohra | Udit Narayan, Alka Yagnik | 1994
+Tu Cheez Badi Hai Mast Mast | Mohra | Udit Narayan, Kavita Krishnamurthy | 1994
+Tamma Tamma Loge | Thanedaar | Bappi Lahiri, Anuradha Paudwal | 1990
+Jumma Chumma De De | Hum | Sudesh Bhosle, Kavita Krishnamurthy | 1991
+Aap Jaisa Koi | Qurbani | Nazia Hassan | 1980
+Jeena Yahan Marna Yahan | Mera Naam Joker | Mukesh | 1970
+Kehna Hi Kya | Bombay | K.S. Chithra | 1995
+Mere Rang Mein Rangne Wali | Maine Pyar Kiya | S.P. Balasubrahmanyam, Lata Mangeshkar | 1989
+Dil Deewana | Maine Pyar Kiya | S.P. Balasubrahmanyam | 1989
+Kabootar Ja Ja Ja | Maine Pyar Kiya | S.P. Balasubrahmanyam, Lata Mangeshkar | 1989
+Chalte Chalte | Chalte Chalte | Kishore Kumar | 1976
+Pardesiya | Mr. Natwarlal | Kishore Kumar, Lata Mangeshkar | 1979
+Khaike Paan Banaraswala | Don | Kishore Kumar | 1978
+Yeh Mera Dil Pyar Ka Deewana | Don | Asha Bhosle | 1978
+Hawa Hawai | Mr. India | Kavita Krishnamurthy | 1987
+Kaate Nahin Katte | Mr. India | Kishore Kumar, Alka Yagnik | 1987
+Rang Barse | Silsila | Amitabh Bachchan | 1981
+Neela Aasman So Gaya | Silsila | Amitabh Bachchan, Lata Mangeshkar | 1981
+Dekha Ek Khwab | Silsila | Kishore Kumar, Lata Mangeshkar | 1981
+Tere Bina Zindagi Se | Aandhi | Kishore Kumar, Lata Mangeshkar | 1975
+Tum Aa Gaye Ho Noor Aa Gaya | Aandhi | Kishore Kumar, Lata Mangeshkar | 1975
+Pal Pal Dil Ke Paas | Blackmail | Kishore Kumar | 1973
+Ae Mere Humsafar | Qayamat Se Qayamat Tak | Udit Narayan, Alka Yagnik | 1988
+Papa Kehte Hain | Qayamat Se Qayamat Tak | Udit Narayan | 1988
+Gazab Ka Hai Din | Qayamat Se Qayamat Tak | Udit Narayan, Alka Yagnik | 1988
+Jadu Teri Nazar | Darr | Udit Narayan | 1993
+Ghar Se Nikalte Hi | Papa Kehte Hain | Udit Narayan | 1996
+Pehli Pehli Baar Mohabbat Ki Hai | Sirf Tum | Kumar Sanu, Alka Yagnik | 1999
+Baazigar O Baazigar | Baazigar | Vinod Rathod, Alka Yagnik | 1993
+Yeh Kaali Kaali Aankhen | Baazigar | Kumar Sanu | 1993
+Mera Dil Bhi Kitna Pagal Hai | Saajan | Kumar Sanu, Alka Yagnik | 1991
+Jiye To Jiye Kaise | Saajan | Kumar Sanu | 1991
+Roja Jaaneman | Roja | Hariharan, Sujata Mohan | 1992
+Mehndi Laga Ke Rakhna | Dilwale Dulhania Le Jayenge | Lata Mangeshkar, Udit Narayan | 1995
+Ho Gaya Hai Tujhko To Pyar Sajna | Dilwale Dulhania Le Jayenge | Udit Narayan, Lata Mangeshkar | 1995
+Rangeela Re | Rangeela | Asha Bhosle | 1995
+Hai Rama | Rangeela | Hariharan, Asha Bhosle | 1995
+Chunari Chunari | Biwi No. 1 | Abhijeet, Anuradha Paudwal | 1999
+Ankhiyon Se Goli Maare | Dulhe Raja | Udit Narayan, Kavita Krishnamurthy | 1998
+Husn Hai Suhana | Coolie No. 1 | Udit Narayan, Poornima | 1995
+Churake Dil Mera | Main Khiladi Tu Anari | Kumar Sanu, Alka Yagnik | 1994
+Nazar Ke Samne | Aashiqui | Kumar Sanu, Anuradha Paudwal | 1990
+Dheere Dheere Se | Aashiqui | Kumar Sanu, Anuradha Paudwal | 1990
+Sochenge Tumhe Pyar | Deewana | Kumar Sanu | 1992
+Raat Kali Ek Khwab Mein | Buddha Mil Gaya | Kishore Kumar | 1971
+Yeh Shaam Mastani | Kati Patang | Kishore Kumar | 1970
+Pyar Deewana Hota Hai | Kati Patang | Kishore Kumar | 1970
+Bade Achhe Lagte Hain | Balika Badhu | Amit Kumar | 1976
+Chingari Koi Bhadke | Amar Prem | Kishore Kumar | 1972
+Kuch To Log Kahenge | Amar Prem | Kishore Kumar | 1972
+Main Pal Do Pal Ka Shayar | Kabhi Kabhie | Mukesh | 1976
+O Saathi Re | Muqaddar Ka Sikandar | Kishore Kumar | 1978
+Salaam-E-Ishq | Muqaddar Ka Sikandar | Kishore Kumar, Lata Mangeshkar | 1978
+Rote Hue Aate Hain Sab | Muqaddar Ka Sikandar | Kishore Kumar | 1978
+Mere Angne Mein | Laawaris | Alka Yagnik, Amitabh Bachchan | 1981
+Jahan Chaar Yaar | Sharaabi | Kishore Kumar | 1984
+Inteha Ho Gayi Intezaar Ki | Sharaabi | Kishore Kumar, Asha Bhosle | 1984
+Jab Hum Jawan Honge | Betaab | Shabbir Kumar, Lata Mangeshkar | 1983
+Hum Tum Ek Kamre Mein Band Ho | Bobby | Shailendra Singh, Lata Mangeshkar | 1973
+Main Shayar To Nahin | Bobby | Shailendra Singh | 1973
+Ek Pyar Ka Nagma Hai | Shor | Mukesh, Lata Mangeshkar | 1972
+I Am A Disco Dancer | Disco Dancer | Vijay Benedict | 1982
+Jimmy Jimmy Aaja Aaja | Disco Dancer | Parvati Khan | 1982
+Kya Hua Tera Vada | Hum Kisise Kum Nahin | Mohammed Rafi | 1977
+Parda Hai Parda | Amar Akbar Anthony | Mohammed Rafi | 1977
+My Name Is Anthony Gonsalves | Amar Akbar Anthony | Kishore Kumar | 1977
+Chehra Hai Ya Chand Khila Hai | Sagar | Kishore Kumar | 1985
+Saagar Kinare | Sagar | Kishore Kumar, Lata Mangeshkar | 1985
+Dil Cheez Kya Hai | Umrao Jaan | Asha Bhosle | 1981
+In Aankhon Ki Masti | Umrao Jaan | Asha Bhosle | 1981
+Tere Mere Beech Mein | Ek Duuje Ke Liye | S.P. Balasubrahmanyam | 1981
+Hum Bane Tum Bane | Ek Duuje Ke Liye | S.P. Balasubrahmanyam, Lata Mangeshkar | 1981
+Mere Naseeb Mein | Naseeb | Kishore Kumar | 1981
+Pag Ghungroo Bandh | Namak Halal | Kishore Kumar | 1982
+Aaj Rapat Jaayen | Namak Halal | Kishore Kumar, Asha Bhosle | 1982
+Thodi Si Jo Pee Li Hai | Namak Halal | Kishore Kumar | 1982
+Jab Koi Baat Bigad Jaye | Jurm | Kumar Sanu, Sadhana Sargam | 1990
+Dil Hai Ke Manta Nahin | Dil Hai Ke Manta Nahin | Kumar Sanu, Anuradha Paudwal | 1991
+Kitna Haseen Chehra | Dilwale | Kumar Sanu | 1994
+Mere Khwabon Mein Jo Aaye | Dilwale Dulhania Le Jayenge | Lata Mangeshkar | 1995
+Hum Aapke Hain Koun | Hum Aapke Hain Koun | Lata Mangeshkar, S.P. Balasubrahmanyam | 1994
+Didi Tera Devar Deewana | Hum Aapke Hain Koun | Lata Mangeshkar, S.P. Balasubrahmanyam | 1994
+Ye Bandhan To Pyar Ka Bandhan Hai | Karan Arjun | Udit Narayan, Alka Yagnik | 1995
+Akhiyan Milaoon Kabhi | Raja | Udit Narayan, Alka Yagnik | 1995
+Nazrein Mili Dil Dhadka | Raja | Udit Narayan, Alka Yagnik | 1995
+Tadap Tadap Ke Is Dil Se | Hum Dil De Chuke Sanam | K.K. | 1999
+Kya Khoob Lagti Ho | Dharmatma | Kishore Kumar | 1975
+Bachna Ae Haseeno | Hum Kisise Kum Nahin | Kishore Kumar | 1977
+Gulabi Aankhen Jo Teri Dekhi | The Train | Mohammed Rafi | 1970
+Sun Sahiba Sun | Ram Teri Ganga Maili | Lata Mangeshkar | 1985
+Husn Pahadon Ka | Ram Teri Ganga Maili | Lata Mangeshkar, Suresh Wadkar | 1985
+Main Teri Dushman | Nagina | Lata Mangeshkar | 1986
+Dil To Pagal Hai | Dil To Pagal Hai | Udit Narayan, Lata Mangeshkar | 1997
+Pardesi Pardesi | Raja Hindustani | Udit Narayan, Alka Yagnik | 1996
+Aati Kya Khandala | Ghulam | Aamir Khan, Udit Narayan | 1998
+Ye Dil Deewana | Pardes | Sonu Nigam | 1997
+Sandese Aate Hain | Border | Sonu Nigam, Roop Kumar Rathod | 1997
+Dard-E-Dil Dard-E-Jigar | Karz | Mohammed Rafi | 1980
+Rim Jhim Gire Sawan | Manzil | Kishore Kumar, Lata Mangeshkar | 1979
+
+[advanced]
+Do Deewane Shehar Mein | Gharaonda | Bhupinder Singh, Runa Laila | 1977
+Ek Akela Is Shehar Mein | Gharaonda | Bhupinder Singh | 1977
+Seene Mein Jalan | Gaman | Suresh Wadkar | 1978
+Aapki Aankhon Mein Kuch | Ghar | Kishore Kumar, Lata Mangeshkar | 1978
+Tere Bina Jiya Jaye Na | Ghar | Lata Mangeshkar | 1978
+Aaj Kal Paon Zameen Par | Ghar | Lata Mangeshkar | 1978
+Maine Tere Liye Hi Saat Rang Ke | Anand | Mukesh | 1971
+Kahin Door Jab Din Dhal Jaye | Anand | Mukesh | 1971
+Zindagi Kaisi Hai Paheli | Anand | Manna Dey | 1971
+Dil Aisa Kisi Ne Mera Toda | Amanush | Kishore Kumar | 1975
+Bheegi Bheegi Raaton Mein | Ajanabee | Kishore Kumar, Lata Mangeshkar | 1974
+Ek Ajnabee Haseena Se | Ajanabee | Kishore Kumar | 1974
+Wada Karle Saajna | Haath Ki Safai | Mohammed Rafi, Lata Mangeshkar | 1974
+Naam Gum Jayega | Kinara | Lata Mangeshkar, Bhupinder Singh | 1977
+Jab Deep Jale Aana | Chitchor | K.J. Yesudas, Hemlata | 1976
+Gori Tera Gaon Bada Pyara | Chitchor | K.J. Yesudas | 1976
+Chhookar Mere Man Ko | Yaarana | Kishore Kumar | 1981
+Saara Zamana | Yaarana | Kishore Kumar | 1981
+Tere Jaisa Yaar Kahan | Yaarana | Kishore Kumar | 1981
+Dil Kya Kare Jab Kisi Se | Julie | Kishore Kumar | 1975
+Mere Naina Sawan Bhadon | Mehbooba | Kishore Kumar, Lata Mangeshkar | 1976
+Gum Hai Kisi Ke Pyar Mein | Rampur Ka Lakshman | Kishore Kumar | 1972
+Yeh Jeevan Hai | Piya Ka Ghar | Kishore Kumar | 1972
+Manzilein Apni Jagah | Sharaabi | Kishore Kumar | 1984
+Hothon Se Chhu Lo Tum | Prem Geet | Jagjit Singh | 1981
+Tumko Dekha To Ye Khayal Aaya | Saath Saath | Jagjit Singh | 1982
+Yeh Tera Ghar Yeh Mera Ghar | Saath Saath | Jagjit Singh, Chitra Singh | 1982
+Ae Dil-E-Nadaan | Razia Sultan | Lata Mangeshkar | 1983
+Zindagi Ke Safar Mein | Aap Ki Kasam | Kishore Kumar | 1974
+Karvatein Badalte Rahe | Aap Ki Kasam | Kishore Kumar, Lata Mangeshkar | 1974
+Aaj Mausam Bada Beimaan Hai | Loafer | Mohammed Rafi | 1973
+Jaanu Meri Jaan | Shaan | Kishore Kumar, Asha Bhosle | 1980
+Dil Ke Armaan Aansuon Mein Bah Gaye | Nikaah | Salma Agha | 1982
+Kya Yahi Pyar Hai | Rocky | Kishore Kumar, Lata Mangeshkar | 1981
+Pyar Hamein Kis Mod Pe | Satte Pe Satta | Kishore Kumar, Lata Mangeshkar | 1982
+Bahon Mein Chale Aao | Anamika | Lata Mangeshkar | 1973
+Ae Ajnabi | Dil Se | Udit Narayan, Mahalakshmi Iyer | 1998
+Satrangi Re | Dil Se | Sonu Nigam, Kavita Krishnamurthy | 1998
+Jiya Jale | Dil Se | Lata Mangeshkar | 1998
+Tu Hi Re | Bombay | Hariharan, Kavita Krishnamurthy | 1995
+Kuchi Kuchi Rakkamma | Bombay | Hariharan, Swarnalatha | 1995
+Yeh Haseen Vadiyan | Roja | S.P. Balasubrahmanyam, Minmini | 1992
+Mera Kuch Saaman | Ijaazat | Asha Bhosle | 1987
+Musafir Hoon Yaaron | Parichay | Kishore Kumar | 1972
+Beeti Na Bitai Raina | Parichay | Bhupinder Singh, Lata Mangeshkar | 1972
+Gore Rang Pe Na Itna Gumaan Kar | Roti | Kishore Kumar | 1974
+Piya Tu Ab To Aaja | Caravan | Asha Bhosle | 1971
+Aaye Ho Meri Zindagi Mein | Raja Hindustani | Udit Narayan | 1996
+Bholi Si Surat | Dil To Pagal Hai | Lata Mangeshkar, Udit Narayan | 1997
+I Love My India | Pardes | Hariharan, Kavita Krishnamurthy | 1997
+Mujhe Neend Na Aaye | Dil | Udit Narayan, Anuradha Paudwal | 1990
+Aate Jaate Hanste Gaate | Maine Pyar Kiya | S.P. Balasubrahmanyam, Lata Mangeshkar | 1989
+Jeevan Se Bhari Teri Aankhen | Safar | Kishore Kumar | 1970
+Zindagi Ka Safar | Safar | Kishore Kumar | 1970
+Aanewala Pal Jaane Wala Hai | Golmaal | Kishore Kumar | 1979
+Humein Tumse Pyar Kitna | Kudrat | Kishore Kumar, Parveen Sultana | 1981
+Tujhse Naraz Nahin Zindagi | Masoom | Lata Mangeshkar, Anup Ghoshal | 1983
+Tu Tu Hai Wahi | Yeh Vaada Raha | Kishore Kumar, Asha Bhosle | 1982
+Nainon Mein Sapna | Himmatwala | Kishore Kumar, Lata Mangeshkar | 1983
+Taki O Taki | Himmatwala | Kishore Kumar, Asha Bhosle | 1983
+Dafliwale Dafli Baja | Sargam | Mohammed Rafi, Lata Mangeshkar | 1979
+Mere Dil Mein Aaj Kya Hai | Daag | Kishore Kumar | 1973
+Aadmi Musafir Hai | Apnapan | Mohammed Rafi, Lata Mangeshkar | 1977
+Koi Hota Jisko Apna | Mere Apne | Kishore Kumar | 1971
+Tumse Milkar Na Jaane Kyun | Pyar Jhukta Nahin | Lata Mangeshkar, Shabbir Kumar | 1985
+Bin Tere Sanam | Yaara Dildara | Udit Narayan, Kavita Krishnamurthy | 1991
+Neele Neele Ambar Par | Kalaakaar | Kishore Kumar | 1983
+Meri Bheegi Bheegi Si | Anamika | Kishore Kumar | 1973
+Jaane Jaan Dhoondta Phir Raha | Jawani Diwani | Kishore Kumar, Asha Bhosle | 1972
+Phoolon Ka Taaron Ka | Hare Rama Hare Krishna | Kishore Kumar | 1971
+Kanchi Re Kanchi Re | Hare Rama Hare Krishna | Kishore Kumar, Lata Mangeshkar | 1971
+Piya Bina Piya Bina | Abhimaan | Lata Mangeshkar | 1973
+Teri Bindiya Re | Abhimaan | Lata Mangeshkar, Mohammed Rafi | 1973
+Dil Dhoondta Hai | Mausam | Bhupinder Singh, Lata Mangeshkar | 1975
+Ruke Ruke Se Kadam | Mausam | Lata Mangeshkar | 1975
+Tum Se Milke | Parinda | Suresh Wadkar, Anuradha Paudwal | 1989
+Dilbar Mere Kab Tak Mujhe | Satte Pe Satta | Kishore Kumar | 1982
+Kaun Disha Mein Leke Chala Re Batohiya | Nadiya Ke Paar | Jaspal Singh, Hemlata | 1982
+Inhi Logon Ne | Pakeezah | Lata Mangeshkar | 1972
+Ek Haseena Thi | Karz | Asha Bhosle, Kishore Kumar | 1980
+Humein Aur Jeene Ki Chahat Na Hoti | Agar Tum Na Hote | Kishore Kumar | 1983
+Agar Tum Na Hote | Agar Tum Na Hote | Kishore Kumar | 1983
+Kisi Nazar Ko Tera Intezar Aaj Bhi Hai | Aitbaar | Bhupinder Singh, Asha Bhosle | 1985
+Tu Mile Dil Khile | Criminal | Kumar Sanu, Alka Yagnik | 1995
+Dard-E-Disco | Disco Dancer | Vijay Benedict | 1982
+Yaad Aa Raha Hai Tera Pyar | Disco Dancer | Bappi Lahiri | 1982
+Tere Chehre Mein Woh Jaadu Hai | Dharmatma | Kishore Kumar | 1975
+Aap Ke Anurodh Pe | Anurodh | Kishore Kumar | 1977
+Pyar Mein Dil Pe Maar De Goli | Mera Naam Joker | Asha Bhosle | 1970
+Kitne Bhi Tu Kar Le Sitam | Sanam Teri Kasam | Kishore Kumar | 1982
+Hum Tumhe Chahte Hain Aise | Qurbani | Mohammed Rafi | 1980
+Laila O Laila | Qurbani | Kanchan, Amit Kumar | 1980
+Zara Sa Jhoom Loon Main | Dilwale Dulhania Le Jayenge | Abhijeet, Asha Bhosle | 1995
+Ruk Ja O Dil Deewane | Dilwale Dulhania Le Jayenge | Udit Narayan | 1995
+Tauba Tumhare Ye Ishare | Chalte Chalte | Mohammed Rafi | 1976
+Ek Din Bik Jayega | Dharam Karam | Mukesh | 1975
+Hum Bekhudi Mein Tumko Pukare | Kudrat | Mohammed Rafi | 1981
+Dil Mein Tujhe Bithake | Aap Ke Deewane | Kishore Kumar | 1980
+Dil Hai Chhota Sa | Roja | Minmini | 1992
+Rukmani Rukmani | Roja | S.P. Balasubrahmanyam, Minmini | 1992
+Bahut Pyar Karte Hain Tumko Sanam | Saajan | S.P. Balasubrahmanyam, Anuradha Paudwal | 1991

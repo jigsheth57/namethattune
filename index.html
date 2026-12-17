@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name That Tune — Bollywood Edition</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bulbs top"></div><div class="bulbs bottom"></div>
+<div class="bulbs left"></div><div class="bulbs right"></div>
+
+<!-- ============ MENU ============ -->
+<main id="menu" class="screen active">
+  <div class="mandala"></div>
+  <h1 class="title"><span class="small">🎬 Bollywood Edition 🎬</span>Name That Tune</h1>
+  <p class="tagline">Songs from the 70s · 80s · 90s — name the <b>song</b>, <b>singer</b> or <b>movie</b>!</p>
+
+  <div class="teams-setup">
+    <label class="team-input t1">Team 1<input id="name1" value="Gandhi" maxlength="14"></label>
+    <span class="vs">VS</span>
+    <label class="team-input t2">Team 2<input id="name2" value="Parikh" maxlength="14"></label>
+  </div>
+
+  <div class="modes">
+    <button class="mode" data-mode="easy">
+      <span class="mode-name">🎵 Easy</span>
+      <span class="mode-desc">10 seconds of tune</span>
+      <span class="mode-count" id="count-easy"></span>
+    </button>
+    <button class="mode" data-mode="advanced">
+      <span class="mode-name">🔥 Advanced</span>
+      <span class="mode-desc">Only 3 seconds!</span>
+      <span class="mode-count" id="count-advanced"></span>
+    </button>
+  </div>
+  <p id="warn" class="warn" hidden></p>
+  <p class="hint">Keys in game: <kbd>1</kbd> Team 1 ✓ &nbsp; <kbd>2</kbd> Team 2 ✓ &nbsp; <kbd>S</kbd> Skip &nbsp; <kbd>R</kbd> Replay &nbsp; <kbd>H</kbd> Show/hide answer &nbsp; <kbd>Space</kbd> Pause</p>
+</main>
+
+<!-- ============ GAME ============ -->
+<main id="game" class="screen">
+  <header class="topbar">
+    <div class="mode-badge" id="mode-badge"></div>
+    <div class="timer-wrap"><div class="timer" id="timer">120</div><div class="timer-label">SECONDS</div></div>
+    <div class="round-badge" id="round-badge"></div>
+  </header>
+
+  <section class="scoreboard">
+    <div class="team t1" id="team1"><div class="tname" id="tn1"></div><div class="score" id="s1">0</div></div>
+    <div class="stage">
+      <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="stage-text" id="stage-text">Get ready…</div>
+      <div class="answer" id="answer" hidden></div>
+    </div>
+    <div class="team t2" id="team2"><div class="tname" id="tn2"></div><div class="score" id="s2">0</div></div>
+  </section>
+
+  <section class="controls">
+    <button class="btn win t1" id="btn1">✓ <span id="bn1"></span> <small>[1]</small></button>
+    <div class="mid-controls">
+      <button class="btn aux" id="btnReplay">↻ Replay <small>[R]</small></button>
+      <button class="btn aux skip" id="btnSkip">⏭ Skip <small>[S]</small></button>
+      <button class="btn aux" id="btnHost">👁 Answer <small>[H]</small></button>
+    </div>
+    <button class="btn win t2" id="btn2">✓ <span id="bn2"></span> <small>[2]</small></button>
+  </section>
+  <div class="pause-overlay" id="pause" hidden>⏸ PAUSED<small>Press Space to continue</small></div>
+  <div class="countdown" id="countdown" hidden></div>
+</main>
+
+<!-- ============ GAME OVER ============ -->
+<main id="over" class="screen">
+  <div class="mandala"></div>
+  <h2 class="over-title">⏰ Time's Up!</h2>
+  <div class="final">
+    <div class="team t1"><div class="tname" id="fn1"></div><div class="score" id="fs1"></div></div>
+    <div class="team t2"><div class="tname" id="fn2"></div><div class="score" id="fs2"></div></div>
+  </div>
+  <div class="winner" id="winner"></div>
+  <div class="over-buttons">
+    <button class="btn big" id="again">🔁 Play Again</button>
+    <button class="btn big aux" id="home">🏠 Menu</button>
+  </div>
+</main>
+
+<script src="game.js"></script>
+</body>
+</html>

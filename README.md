@@ -29,6 +29,18 @@ python3 download.py               # downloads every tune into audio/ (resumable;
 ```
 `python3 download.py --mode easy` (or `advanced`) fetches just one level. It takes a while for the full set.
 
+### Refreshing the library
+```bash
+python3 download.py --refresh                      # re-download every tune (both levels), replacing the old audio
+python3 download.py --refresh --mode easy          # refresh only Easy (or --mode advanced)
+python3 download.py --refresh --mode easy --only 12   # re-download just tune #12 (wrong video? bad quality?)
+python3 download.py --prune                        # delete audio files that are no longer in songs.txt
+```
+- A refreshed tune replaces the old file **only after the new download succeeds**, so a failed refresh never leaves a gap.
+- A plain `python3 download.py` also keeps the library in sync with `songs.txt`: it remembers which song is in each file
+  (`audio/manifest.json`), so if you change a title/movie in `songs.txt` that tune is re-downloaded automatically.
+- To swap in new songs: edit `songs.txt`, then run `python3 download.py` (add `--prune` afterwards to tidy up removed ones).
+
 ## Run
 ```bash
 python3 serve.py                  # then open http://localhost:8000
@@ -66,9 +78,9 @@ The clock beeps and turns red for the last 10 seconds.
 
 ## Customise
 - `songs.txt` — one song per line: `Title | Movie | Singer | Year`, under `[easy]` and `[advanced]`.
-  Audio files are numbered by position, so if you reorder lines, delete `audio/` and re-download.
+  Audio files are numbered by position; after editing or reordering, run `python3 download.py` and it re-fetches whatever changed.
 - `game.js` (top) — `GAME_SECONDS` for the game length and `CLIP_SECONDS` for clip lengths.
-- Wrong video downloaded? Delete that `audio/<level>/NNN.mp3`, fix the title in `songs.txt`, and re-run `download.py`.
+- Wrong video downloaded? Fix the title in `songs.txt` and re-run `download.py`, or force it with `--refresh --mode <level> --only N`.
 
 ## Files
 | File | Purpose |

@@ -27,15 +27,20 @@ body {
 .bulbs.left { left: .6vh; animation-delay: .6s; } .bulbs.right { right: .6vh; }
 @keyframes blink { 50% { opacity: .35; filter: none; } }
 
-.mandala { position: absolute; width: 90vmin; height: 90vmin; top: 50%; left: 50%; translate: -50% -50%; opacity: .12; z-index: -1;
+.mandala { position: fixed; width: 90vmin; height: 90vmin; top: 50%; left: 50%; translate: -50% -50%; opacity: .12; z-index: -1;
   background: repeating-conic-gradient(var(--gold) 0 5deg, transparent 5deg 15deg); border-radius: 50%;
   mask: radial-gradient(circle, transparent 0 25%, #000 26% 60%, transparent 61% 70%, #000 71% 100%); animation: spin 90s linear infinite; }
 @keyframes spin { to { rotate: 360deg; } }
 
 /* ---------- menu ---------- */
 .title { font-size: 13vw; line-height: .95; letter-spacing: .02em; text-transform: uppercase;
-  background: linear-gradient(#fff6c8, var(--gold) 45%, var(--saffron)); -webkit-background-clip: text; color: transparent;
   filter: drop-shadow(0 .5vw 0 #7a1030) drop-shadow(0 0 2vw rgba(255,160,40,.6)); }
+.title .big { --title-grad: linear-gradient(#fff6c8, var(--gold) 45%, var(--saffron), var(--gold)); --shift: 0%; display: block;
+  background: var(--title-grad); background-size: 100% 220%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+/* once split into characters, each character carries the gradient (the wrappers must not paint it) */
+.title .big.split { background: none; }
+.title .big .word { background: none; }
+.title .big .char { background: var(--title-grad); background-size: 100% 220%; background-position: 0 var(--shift); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 .title .small { display: block; font-size: 3.4vw; letter-spacing: .25em; color: var(--pink); -webkit-text-fill-color: var(--pink); margin-bottom: 1vh; filter: none; }
 .tagline { font-family: "Trebuchet MS", sans-serif; font-weight: bold; font-size: 2.6vw; max-width: 85vw; }
 .tagline b { color: var(--gold); }
@@ -108,9 +113,9 @@ kbd { background: var(--gold); color: #000; border-radius: .4vw; padding: 0 .6vw
 @keyframes pop { from { scale: 1.6; opacity: 0; } to { scale: 1; opacity: 1; } }
 
 /* ---------- game over ---------- */
-.over-title { font-size: 10vw; color: var(--gold); text-shadow: 0 .6vh 0 #7a1030; }
+.over-title { font-size: 8.5vw; color: var(--gold); text-shadow: 0 .6vh 0 #7a1030; }
 .final { display: flex; gap: 5vw; } .final .team { min-width: 34vw; }
-.final .score { font-size: 28vh; } .winner { font-size: 6vw; color: var(--gold); text-shadow: 0 0 3vh var(--saffron); animation: pulse .7s infinite alternate; }
+.final .score { font-size: 23vh; } .winner { font-size: 6vw; color: var(--gold); text-shadow: 0 0 3vh var(--saffron); animation: pulse .7s infinite alternate; }
 .over-buttons { display: flex; gap: 3vw; }
 
 /* ---------- lobby + host QR ---------- */
@@ -130,3 +135,25 @@ kbd { background: var(--gold); color: #000; border-radius: .4vw; padding: 0 .6vw
 .qrpop { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(20,0,8,.9); }
 .qrpop[hidden] { display: none; }
 .qrpop-card { display: flex; flex-direction: column; align-items: center; gap: 2vh; }
+
+/* ---------- modern layer: aurora backdrop, sparks, spotlight cards, smooth-scrolling screens ---------- */
+.aurora-bg { position: fixed; inset: 0; z-index: -2; pointer-events: none; mix-blend-mode: screen; }
+.aurora-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sparks { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+
+.mode { position: relative; overflow: hidden; isolation: isolate; }
+.mode.spot::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--spot, 0); transition: opacity .3s;
+  background: radial-gradient(26vw circle at var(--mx, 50%) var(--my, 50%), var(--spot-color, rgba(255,207,64,.5)), transparent 65%); }
+.mode.spot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: var(--spot, 0); transition: opacity .3s;
+  box-shadow: inset 0 0 0 .25vw rgba(255,255,255,.55); -webkit-mask: radial-gradient(18vw circle at var(--mx, 50%) var(--my, 50%), #000, transparent); mask: radial-gradient(18vw circle at var(--mx, 50%) var(--my, 50%), #000, transparent); }
+
+.team { backdrop-filter: blur(6px); }
+.btn.big { position: relative; overflow: hidden; }
+.btn.big::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); translate: -120% 0; animation: shine 3.2s ease-in-out infinite; }
+@keyframes shine { 55%, 100% { translate: 120% 0; } }
+@media (prefers-reduced-motion: reduce) { .btn.big::after { animation: none; } }
+
+/* long screens scroll (with Lenis smoothing) instead of clipping on small windows */
+.screen.scrolls { overflow-y: auto; overflow-x: hidden; justify-content: flex-start; scrollbar-width: none; }
+.screen.scrolls::-webkit-scrollbar { display: none; }
+.screen.scrolls > .inner { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 2vh; width: 100%; min-height: 100%; }

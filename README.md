@@ -82,12 +82,23 @@ The clock beeps and turns red for the last 10 seconds.
 - `game.js` (top) — `GAME_SECONDS` for the game length and `CLIP_SECONDS` for clip lengths.
 - Wrong video downloaded? Fix the title in `songs.txt` and re-run `download.py`, or force it with `--refresh --mode <level> --only N`.
 
+## Look & feel
+The UI uses a small motion layer (`fx.js`), all vendored so the game still runs offline:
+- **[GSAP](https://gsap.com)** (+ SplitText) — screen transitions, the title's letter-by-letter entrance, 3‑2‑1 countdown, score count-ups and pops, answer card, pause overlay, game-over finale.
+- **[Lenis](https://lenis.darkroom.engineering)** — smooth scrolling on the menu / lobby / game-over screens, which now scroll instead of clipping when the window is small. (The live game screen is a fixed one-screen layout and doesn't scroll.)
+- **[React Bits](https://reactbits.dev) effects, ported to vanilla JS** (the game has no React/build step): the **Aurora** WebGL backdrop (shader taken from the registry source), **SplitText** entrance effects, **CountUp** score tweens, **ClickSpark** bursts (on every click, on points, and as game-over confetti) and the **SpotlightCard** hover glow on the level buttons.
+- Everything respects the OS **"reduce motion"** setting, and if a library fails to load the game still plays without the extras.
+
+Credits & licences: GSAP is used under its [standard (free) licence](https://gsap.com/standard-license/); Lenis is MIT; React Bits is MIT + Commons Clause (free to use in projects, but you may not sell the components themselves); qrcode-generator is MIT.
+
 ## Files
 | File | Purpose |
 |---|---|
 | `index.html`, `style.css`, `game.js` | The game (Bollywood-themed UI, timer, scoring, synthesized sounds) |
 | `host.html`, `host.js`, `host.css` | The host's phone page (answer index card + scoring buttons) |
 | `serve.py` | Local web server; also relays messages between the TV and the host's phone |
+| `fx.js` | Motion/visual effects layer (GSAP, Lenis, ported React Bits effects) |
+| `vendor/` | Vendored libraries: `gsap.min.js`, `SplitText.min.js`, `lenis.min.js`/`.css`, `aurora.js` (React Bits Aurora), `qrcode.js` |
 | `vendor/qrcode.js` | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) for drawing the QR code offline |
 | `download.py`, `songs_lib.py` | yt-dlp downloader and song-list parser |
 | `songs.txt` | The song list |

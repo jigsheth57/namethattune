@@ -105,13 +105,13 @@ function showAnswer(song, prefix, ms = 4500) {
     `<div class="a-row"><span>SONG</span>${esc(song.title)}</div>` +
     `<div class="a-row"><span>MOVIE</span>${esc(song.movie)} <em>(${song.year})</em></div>` +
     `<div class="a-row"><span>SINGER</span>${esc(song.singer)}</div>`;
-  a.hidden = false; clearTimeout(answerHide);
+  a.hidden = false; clearTimeout(answerHide); FX.answerIn(a);
   if (ms) answerHide = setTimeout(() => { a.hidden = true; setHost(false); }, ms);
 }
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 // ---------------- game flow ----------------
-const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id)); };
+const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id)); FX.screen(id); };
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 let phase = "menu";          // menu | lobby | countdown | playing | paused | over
@@ -142,7 +142,7 @@ async function runGame() {                             // fanfare, 3-2-1, then p
   const dur = startFanfare();                         // starting sound
   const cd = $("countdown");
   for (const n of ["3", "2", "1", "GO!"]) {
-    cd.textContent = n; cd.hidden = false; cd.style.animation = "none"; void cd.offsetWidth; cd.style.animation = "";
+    cd.textContent = n; cd.hidden = false; cd.style.animation = "none"; FX.countIn(cd, n === "GO!");
     if (n !== "GO!") beep(660, 0.15); else beep(1320, 0.5);
     await sleep(n === "GO!" ? 700 : Math.max(700, dur * 1000 / 4));
   }
@@ -161,7 +161,7 @@ function tick() {
   renderTimer();
   const sec = Math.ceil(remaining);
   if (sec <= 10 && sec !== lastShownSecond && !paused) beep(sec <= 3 ? 1100 : 800, 0.08);
-  if (sec !== lastShownSecond) publish();
+  if (sec !== lastShownSecond) { publish(); if (sec > 10 && !paused) FX.tick($("timer")); }
   lastShownSecond = sec;
 }
 function renderTimer() {
@@ -176,7 +176,7 @@ function mark(team) {                                  // team: 0 or 1, or -1 fo
   setHost(false);
   lastResult = { team, title: song.title, round: qi, seq: ++resultSeq };
   if (team >= 0) {
-    scores[team]++; renderScores(); cheer();
+    const before = scores[team]; scores[team]++; renderScores(); FX.scoreUp(team, before, scores[team]); cheer();
     const el = $("team" + (team + 1)); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 600);
     showAnswer(song, `✅ ${esc(names[team])} got it!`);
   } else { buzz(); showAnswer(song, "⏭ Skipped — it was:"); }
@@ -195,7 +195,7 @@ function toggleHost() {
 function togglePause() {
   if (!running) return;
   paused = !paused; $("pause").hidden = !paused;
-  phase = paused ? "paused" : "playing"; publish();
+  phase = paused ? "paused" : "playing"; publish(); FX.pause($("pause"), paused);
   paused ? ctx.suspend() : ctx.resume();
 }
 function endGame() {
@@ -203,9 +203,9 @@ function endGame() {
   running = false; phase = "over"; clearInterval(timerHandle); stopClip(); current = null; gong();
   clearTimeout(answerHide); $("answer").hidden = true; setHost(false);
   $("pause").hidden = true;
-  $("fn1").textContent = names[0]; $("fn2").textContent = names[1]; $("fs1").textContent = scores[0]; $("fs2").textContent = scores[1];
+  $("fn1").textContent = names[0]; $("fn2").textContent = names[1]; $("fs1").textContent = 0; $("fs2").textContent = 0;
   $("winner").textContent = scores[0] === scores[1] ? "🤝 It's a tie! Sudden death?" : `🏆 ${names[scores[0] > scores[1] ? 0 : 1]} wins!`;
-  show("over"); publish();
+  show("over"); FX.finale(scores[0], scores[1]); publish();
 }
 
 // ---------------- wiring ----------------
@@ -318,4 +318,5 @@ async function loadSongs() {
   $("warn").hidden = !none;
   if (none) $("warn").textContent = "No audio yet — run:  python3 download.py";
 }
+FX.init();
 loadSongs();

@@ -9,11 +9,20 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 function banner(msg) { $("banner").hidden = !msg; $("banner").textContent = msg || ""; }
 function row(cls, label, val) { return `<div class="row ${cls}"><span class="lbl">${label}</span><span class="val">${esc(val)}</span></div>`; }
 
+const shown = {};
+function bumpScore(id, v) {                       // GSAP count-up + pop when a score changes
+  const el = $(id);
+  if (shown[id] === undefined || !window.gsap) { el.textContent = v; shown[id] = v; return; }
+  if (shown[id] === v) return;
+  const o = { n: shown[id] }; shown[id] = v;
+  gsap.to(o, { n: v, duration: 0.5, snap: { n: 1 }, onUpdate: () => (el.textContent = o.n) });
+  gsap.fromTo(el.parentElement, { scale: 1 }, { scale: 1.15, duration: 0.18, yoyo: true, repeat: 1, clearProps: "transform" });
+}
 function render() {
   if (!st) return;
   const names = st.names || ["Team 1", "Team 2"], sc = st.scores || [0, 0];
   $("hn1").textContent = $("bn1").textContent = names[0]; $("hn2").textContent = $("bn2").textContent = names[1];
-  $("hs1").textContent = sc[0]; $("hs2").textContent = sc[1];
+  bumpScore("hs1", sc[0]); bumpScore("hs2", sc[1]);
   const live = st.phase === "playing" || st.phase === "paused";
   $("htimer").textContent = st.phase === "lobby" ? "--" : st.timer;
   $("htimer").classList.toggle("low", live && st.timer <= 10);
@@ -40,7 +49,10 @@ function render() {
   }
   if (body.dataset.key !== html) {
     body.innerHTML = html; body.dataset.key = html;
-    if (st.round !== lastRound) { card.classList.remove("flip"); void card.offsetWidth; card.classList.add("flip"); }
+    if (st.round !== lastRound) {
+      if (window.gsap) gsap.fromTo(card, { y: 50, rotation: -4, opacity: 0, scale: 0.94 }, { y: 0, rotation: -0.6, opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)", clearProps: "opacity,scale" });
+      else { card.classList.remove("flip"); void card.offsetWidth; card.classList.add("flip"); }
+    }
   }
   lastRound = st.round;
 

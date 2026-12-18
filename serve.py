@@ -64,6 +64,11 @@ class Handler(SimpleHTTPRequestHandler):
         if "/api/session" not in str(args[0] if args else ""):     # polling is noisy
             super().log_message(fmt, *args)
 
+    def end_headers(self):
+        if not self.path.startswith("/audio/"):          # always revalidate code/assets; audio can be cached
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     # ---- helpers ----
     def send_json(self, obj, code=200):
         body = json.dumps(obj).encode()

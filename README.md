@@ -1,4 +1,4 @@
-# 🎬 Name That Tune — Bollywood Edition (70s–90s)
+# 🎄 Name That Tune — Bollywood Christmas Edition (90s–2010s)
 
 A party game for two teams. A few seconds of a classic Bollywood song plays — the first team to name
 the **song, the singer, or the movie** scores a point. Whoever has the most points when the clock hits zero wins.
@@ -15,11 +15,11 @@ and it runs entirely on your own computer — no accounts, no internet needed on
 | ![Lobby](docs/lobby.png) | <img src="docs/host-phone.png" width="260"> |
 
 ## Purpose
-- Fun, fast-paced trivia for Bollywood music fans of the 70s, 80s and 90s.
+- Fun, fast-paced trivia for Bollywood music fans of the 1990s, 2000s and 2010s.
 - One person is the **host** (runs the keyboard/mouse); everyone else plays in two teams.
 - Two difficulty levels, each with 100+ tunes:
   - 🎵 **Easy** — 10 seconds of a famous hit, from a random spot in the song.
-  - 🔥 **Advanced** — only **3 seconds** of a deeper cut.
+  - 🔥 **Advanced** — only **5 seconds** of a deeper cut.
 
 ## Setup (one time)
 Requires Python 3, [yt-dlp](https://github.com/yt-dlp/yt-dlp) and ffmpeg.
@@ -43,13 +43,14 @@ python3 download.py --prune                        # delete audio files that are
 
 ## Run
 ```bash
-python3 serve.py                  # then open http://localhost:8000
+python3 server.py                  # then open http://localhost:8080  (default port 8080)
+python3 server.py 9000             # or pick another port
 ```
 Use Chrome or Safari and go full screen (F11, or ⌃⌘F on a Mac) on the TV. Click anywhere once so the browser allows sound.
 
 ## Host from your phone (recommended)
 After you pick a level, the TV shows a **unique QR code** for that game.
-1. Put your phone on the **same Wi‑Fi** as the computer running `serve.py`.
+1. Put your phone on the **same Wi‑Fi** as the computer running `server.py`.
 2. Scan the QR code with the phone camera — it opens the host page. The TV shows **✅ Host connected**.
 3. Tap **Start Game** on the phone (or on the TV / press Enter).
 4. Each tune's **answer (song, movie, singer) appears on an index card** on your phone — the TV never shows it.
@@ -58,7 +59,7 @@ After you pick a level, the TV shows a **unique QR code** for that game.
 Notes: *Play Again* keeps the same phone connected; *Back/Menu* ends the session. Press **Q** on the TV to bring the QR back during a game.
 A phone can't be connected? Choose **Start without phone** and use the keyboard instead (below).
 The QR link contains a random secret key for that game only, and the server only accepts host commands that carry it.
-`serve.py` listens on your local network so the phone can reach it — only run it on a Wi‑Fi you trust.
+`server.py` listens on your local network so the phone can reach it — only run it on a Wi‑Fi you trust.
 
 ## How to play
 1. On the menu, type the two team names and pick **Easy** or **Advanced**.
@@ -72,7 +73,7 @@ The QR link contains a random secret key for that game only, and the server only
    - **H** → show the answer on the TV (button becomes **Hide** — press again to hide it early; otherwise it hides itself after 5 seconds)
    - **Space** → pause / resume
 5. After each point or skip, the answer flashes briefly and the next tune starts automatically.
-6. When time runs out, the winner is announced. Hit **Play Again** for a new shuffle.
+6. When time runs out, the winner is announced. Hit **Play Again** for a new round. Tunes don't repeat from game to game: the game remembers what it has played (in the TV browser) and only replays songs once the whole library has been heard. Clearing the browser's site data resets that memory.
 
 The clock beeps and turns red for the last 10 seconds.
 
@@ -83,6 +84,8 @@ The clock beeps and turns red for the last 10 seconds.
 - Wrong video downloaded? Fix the title in `songs.txt` and re-run `download.py`, or force it with `--refresh --mode <level> --only N`.
 
 ## Look & feel
+The game has a **Christmas theme**: pine-green and festive-red backdrop, twinkling multicolour lights around the screen, gentle falling snow, and a green/red/gold Aurora glow. The colours live in the `:root` variables at the top of `style.css` (and `host.css` for the phone page), the lights and snow are plain CSS, and the Aurora and confetti colours are set in `fx.js`.
+
 The UI uses a small motion layer (`fx.js`), all vendored so the game still runs offline:
 - **[GSAP](https://gsap.com)** (+ SplitText) — screen transitions, the title's letter-by-letter entrance, 3‑2‑1 countdown, score count-ups and pops, answer card, pause overlay, game-over finale.
 - **[Lenis](https://lenis.darkroom.engineering)** — smooth scrolling on the menu / lobby / game-over screens, which now scroll instead of clipping when the window is small. (The live game screen is a fixed one-screen layout and doesn't scroll.)
@@ -94,9 +97,9 @@ Credits & licences: GSAP is used under its [standard (free) licence](https://gsa
 ## Files
 | File | Purpose |
 |---|---|
-| `index.html`, `style.css`, `game.js` | The game (Bollywood-themed UI, timer, scoring, synthesized sounds) |
+| `index.html`, `style.css`, `game.js` | The game (Christmas-themed UI, timer, scoring, synthesized sounds) |
 | `host.html`, `host.js`, `host.css` | The host's phone page (answer index card + scoring buttons) |
-| `serve.py` | Local web server; also relays messages between the TV and the host's phone |
+| `server.py` | Local web server; also relays messages between the TV and the host's phone |
 | `fx.js` | Motion/visual effects layer (GSAP, Lenis, ported React Bits effects) |
 | `vendor/` | Vendored libraries: `gsap.min.js`, `SplitText.min.js`, `lenis.min.js`/`.css`, `aurora.js` (React Bits Aurora), `qrcode.js` |
 | `vendor/qrcode.js` | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) for drawing the QR code offline |

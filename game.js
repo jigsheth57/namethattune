@@ -1,7 +1,7 @@
 "use strict";
 // ---------------- config ----------------
 const GAME_SECONDS = 120;                         // game timer
-const CLIP_SECONDS = { easy: 10, advanced: 3 };  // how much of each tune is played
+const CLIP_SECONDS = { easy: 10, advanced: 5 };  // how much of each tune is played
 const $ = (id) => document.getElementById(id);
 
 // ---------------- state ----------------
@@ -79,7 +79,7 @@ function pickOffset(buffer, len) {
 async function playTune() {
   const song = queue[qi++];
   if (!song) { endGame(); return; }
-  current = song; clipInfo = null;
+  current = song; clipInfo = null; markPlayed(mode, song);
   renderBadge(); publish();
   $("stage-text").textContent = "🎧 Loading…";
   loadBuffer(queue[qi]).catch(() => {});             // preload next
@@ -106,12 +106,36 @@ function showAnswer(song, prefix, ms = 4500) {
     `<div class="a-row"><span>MOVIE</span>${esc(song.movie)} <em>(${song.year})</em></div>` +
     `<div class="a-row"><span>SINGER</span>${esc(song.singer)}</div>`;
   a.hidden = false; clearTimeout(answerHide); FX.answerIn(a);
-  if (ms) answerHide = setTimeout(() => { a.hidden = true; setHost(false); }, ms);
+  if (ms) answerHide = setTimeout(hideAnswer, ms);
+}
+// The answer card can be dismissed by its timer or by the host (H / Hide). If a next tune is waiting
+// (after a correct answer or a skip), it starts only once the card is gone.
+let afterAnswer = null;
+function hideAnswer() {
+  clearTimeout(answerHide); $("answer").hidden = true; setHost(false);
+  const next = afterAnswer; afterAnswer = null;
+  if (next && running) next();
 }
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 // ---------------- game flow ----------------
 const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id)); FX.screen(id); };
+// Play history (per mode, oldest first, kept in localStorage) so a new game never repeats a tune
+// until the whole library has been heard; after that the least-recently-played come back first.
+const histKey = (m) => `ntt-played-${m}`;
+function loadHist(m) { try { const h = JSON.parse(localStorage.getItem(histKey(m))); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
+const songKey = (s) => `${s.title}|${s.movie}`;      // not the slot number: editing songs.txt shifts those
+function markPlayed(m, song) {
+  const k = songKey(song), h = loadHist(m).filter((x) => x !== k); h.push(k);
+  try { localStorage.setItem(histKey(m), JSON.stringify(h.slice(-500))); } catch (e) { /* private mode: just no memory */ }
+}
+function buildQueue(m) {
+  const ids = new Set(DATA.available[m]), songs = DATA.songs[m].filter((s) => ids.has(s.id));
+  const hist = loadHist(m), rank = new Map(hist.map((k, i) => [k, i]));
+  const fresh = shuffle(songs.filter((s) => !rank.has(songKey(s))));
+  const heard = songs.filter((s) => rank.has(songKey(s))).sort((a, b) => rank.get(songKey(a)) - rank.get(songKey(b)));
+  return fresh.concat(heard);
+}
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 let phase = "menu";          // menu | lobby | countdown | playing | paused | over
@@ -119,13 +143,12 @@ async function setupGame(m) {                          // reset everything for a
   if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); }
   await ctx.resume();
   mode = m;
-  const ids = new Set(DATA.available[mode]);
-  queue = shuffle(DATA.songs[mode].filter((s) => ids.has(s.id))); qi = 0;
+  queue = buildQueue(mode); qi = 0;
   if (!queue.length) { $("warn").hidden = false; return false; }
   names = [$("name1").value.trim() || "Team 1", $("name2").value.trim() || "Team 2"];
   scores = [0, 0]; remaining = GAME_SECONDS; paused = false; running = false; current = null; clipInfo = null; lastResult = null;
   $("tn1").textContent = names[0]; $("tn2").textContent = names[1]; $("bn1").textContent = names[0]; $("bn2").textContent = names[1];
-  $("mode-badge").textContent = mode === "easy" ? "🎵 EASY · 10 sec" : "🔥 ADVANCED · 3 sec";
+  $("mode-badge").textContent = mode === "easy" ? "🎵 EASY · 10 sec" : "🔥 ADVANCED · 5 sec";
   $("round-badge").textContent = ""; $("answer").hidden = true; $("stage-text").textContent = "Get ready…";
   setHost(false); renderScores(); renderTimer();
   loadBuffer(queue[0]).catch(() => {});
@@ -154,14 +177,14 @@ async function runGame() {                             // fanfare, 3-2-1, then p
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function tick() {
-  const now = performance.now();
-  if (!paused) remaining -= (now - lastTick) / 1000;
+  const now = performance.now(), held = paused || !!afterAnswer;     // the clock also stops while an answer card is up
+  if (!held) remaining -= (now - lastTick) / 1000;
   lastTick = now;
   if (remaining <= 0) { remaining = 0; renderTimer(); endGame(); return; }
   renderTimer();
   const sec = Math.ceil(remaining);
-  if (sec <= 10 && sec !== lastShownSecond && !paused) beep(sec <= 3 ? 1100 : 800, 0.08);
-  if (sec !== lastShownSecond) { publish(); if (sec > 10 && !paused) FX.tick($("timer")); }
+  if (sec <= 10 && sec !== lastShownSecond && !held) beep(sec <= 3 ? 1100 : 800, 0.08);
+  if (sec !== lastShownSecond) { publish(); if (sec > 10 && !held) FX.tick($("timer")); }
   lastShownSecond = sec;
 }
 function renderTimer() {
@@ -173,14 +196,17 @@ function renderScores() { $("s1").textContent = scores[0]; $("s2").textContent =
 function mark(team) {                                  // team: 0 or 1, or -1 for skip
   if (!running || paused || !current) return;
   const song = current;
-  setHost(false);
+  setHost(false); stopClip(); current = null; clipInfo = null;     // this tune is over; the next one waits for the answer card to go
   lastResult = { team, title: song.title, round: qi, seq: ++resultSeq };
   if (team >= 0) {
     const before = scores[team]; scores[team]++; renderScores(); FX.scoreUp(team, before, scores[team]); cheer();
     const el = $("team" + (team + 1)); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 600);
     showAnswer(song, `✅ ${esc(names[team])} got it!`);
   } else { buzz(); showAnswer(song, "⏭ Skipped — it was:"); }
-  playTune();
+  setHost(true);                                         // the button reads "Hide": hiding it early starts the next tune sooner
+  afterAnswer = playTune;
+  $("stage-text").textContent = "👀 Here's the answer…";
+  publish();
 }
 let hostShown = false;
 function setHost(on) {
@@ -188,9 +214,9 @@ function setHost(on) {
   $("btnHost").innerHTML = on ? "🙈 Hide <small>[H]</small>" : "👁 Answer <small>[H]</small>";
 }
 function toggleHost() {
-  if (!running || !current) return;
-  if (hostShown) { clearTimeout(answerHide); $("answer").hidden = true; setHost(false); }
-  else { showAnswer(current, "👁 HOST ONLY", 5000); setHost(true); }   // auto-hides after 5s
+  if (!running) return;
+  if (hostShown) hideAnswer();                          // also starts the next tune if one was waiting
+  else if (current) { showAnswer(current, "👁 HOST ONLY", 5000); setHost(true); }   // auto-hides after 5s
 }
 function togglePause() {
   if (!running) return;
@@ -201,7 +227,7 @@ function togglePause() {
 function endGame() {
   if (!running) return;
   running = false; phase = "over"; clearInterval(timerHandle); stopClip(); current = null; gong();
-  clearTimeout(answerHide); $("answer").hidden = true; setHost(false);
+  afterAnswer = null; hideAnswer();
   $("pause").hidden = true;
   $("fn1").textContent = names[0]; $("fn2").textContent = names[1]; $("fs1").textContent = 0; $("fs2").textContent = 0;
   $("winner").textContent = scores[0] === scores[1] ? "🤝 It's a tie! Sudden death?" : `🏆 ${names[scores[0] > scores[1] ? 0 : 1]} wins!`;
@@ -229,6 +255,7 @@ document.addEventListener("keydown", (e) => {
 
 // ---------------- host phone (QR code + live link) ----------------
 let session = null, lastResult = null, resultSeq = 0, lastCmd = 0, hostConnected = false, pollHandle = null, hbHandle = null, hostUrl = "";
+let es = null, esAt = 0, wdHandle = null;      // Server-Sent Events stream from the relay + its watchdog
 
 async function openSession() {
   closeSession();
@@ -240,12 +267,13 @@ async function openSession() {
     }
     hostUrl = `${base}/host.html?s=${session.id}&k=${session.hostKey}`;
     lastCmd = 0; hostConnected = false;
-    pollHandle = setInterval(pollHost, 500);
+    if (typeof EventSource === "function") { connectStream(); wdHandle = setInterval(watchStream, 2000); }
+    else pollHandle = setInterval(pollHost, 500);     // very old browser: fall back to polling
     hbHandle = setInterval(publish, 2000);            // heartbeat + resync
   } catch (e) { console.warn("host session unavailable", e); session = null; hostUrl = ""; }
 }
 function closeSession() {
-  clearInterval(pollHandle); clearInterval(hbHandle); session = null; hostUrl = ""; hostConnected = false; lastCmd = 0;
+  clearInterval(pollHandle); clearInterval(hbHandle); clearInterval(wdHandle); closeStream(); session = null; hostUrl = ""; hostConnected = false; lastCmd = 0;
 }
 function renderQR(el) {
   if (!hostUrl || typeof qrcode !== "function") { el.innerHTML = "<p class='qr-none'>Phone host unavailable<br>(play with the keyboard)</p>"; return; }
@@ -267,7 +295,7 @@ async function openLobby() {
   await openSession();
   phase = "lobby";
   renderQR($("qr")); $("lobby-url").textContent = hostUrl ? hostUrl.replace(/\?.*/, "") : "";
-  $("lobby-mode").textContent = mode === "easy" ? "🎵 Easy · 10-second tunes" : "🔥 Advanced · 3-second tunes";
+  $("lobby-mode").textContent = mode === "easy" ? "🎵 Easy · 10-second tunes" : "🔥 Advanced · 5-second tunes";
   renderHostStatus(); show("lobby"); publish();
 }
 function closeLobby() { if (phase === "lobby") phase = "countdown"; toggleQrPop(false); }
@@ -284,18 +312,39 @@ function publish() {
     answer: current ? { title: current.title, movie: current.movie, singer: current.singer, year: current.year } : null,
     last: lastResult,
   };
-  fetch(`/api/session/${session.id}/state?key=${session.tvKey}`, { method: "POST", body: JSON.stringify(s) }).catch(() => {});
+  const ac = new AbortController(); setTimeout(() => ac.abort(), 4000);   // never let a hung request pile up
+  fetch(`/api/session/${session.id}/state?key=${session.tvKey}`, { method: "POST", body: JSON.stringify(s), signal: ac.signal }).catch(() => {});
 }
-async function pollHost() {
+// Phone -> TV: commands and "host connected" pushed over one long-lived SSE connection.
+// EventSource reconnects by itself (sending Last-Event-ID so no command is lost); the watchdog
+// covers the cases it doesn't (a silently dead connection, a permanent error, a tab that slept).
+function closeStream() { if (es) { es.close(); es = null; } }
+function connectStream() {
+  if (!session) return;
+  closeStream();
+  esAt = Date.now();
+  const src = (es = new EventSource(`/api/session/${session.id}/stream?key=${session.tvKey}&after=${lastCmd}`));
+  src.addEventListener("hb", (e) => { esAt = Date.now(); applyHost(JSON.parse(e.data).hostConnected, []); });
+  src.addEventListener("cmd", (e) => { esAt = Date.now(); applyHost(hostConnected, [JSON.parse(e.data)]); });
+}
+function watchStream() {
+  if (!session) return;
+  if (!es || es.readyState === 2 || Date.now() - esAt > 9000) connectStream();   // closed or silent: rebuild
+}
+window.addEventListener("online", watchStream);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { esAt = 0; watchStream(); publish(); } });
+function applyHost(connected, cmds) {
+  if (connected !== hostConnected) {
+    hostConnected = connected; renderHostStatus();
+    if (hostConnected) publish();                       // phone just joined: send it the current state
+  }
+  for (const c of cmds) { if (c.n <= lastCmd) continue; lastCmd = c.n; handleHostCmd(c); }
+}
+async function pollHost() {                              // fallback transport (no EventSource)
   if (!session) return;
   let r;
   try { r = await (await fetch(`/api/session/${session.id}/poll?key=${session.tvKey}&after=${lastCmd}`, { cache: "no-store" })).json(); } catch (e) { return; }
-  if (!r.cmds) return;
-  if (r.hostConnected !== hostConnected) {
-    hostConnected = r.hostConnected; renderHostStatus();
-    if (hostConnected) publish();                       // phone just joined: send it the current state
-  }
-  for (const c of r.cmds) { lastCmd = Math.max(lastCmd, c.n); handleHostCmd(c); }
+  if (r.cmds) applyHost(r.hostConnected, r.cmds);
 }
 function handleHostCmd(c) {
   if (c.cmd === "start") { if (phase === "lobby") runGame(); return; }
@@ -309,7 +358,7 @@ async function loadSongs() {
   try {
     DATA = await (await fetch("/api/songs", { cache: "no-store" })).json();
   } catch (e) {
-    $("warn").hidden = false; $("warn").textContent = "Start the game with:  python3 serve.py  (then open http://localhost:8000)"; return;
+    $("warn").hidden = false; $("warn").textContent = "Start the game with:  python3 server.py  (then open http://localhost:8080)"; return;
   }
   for (const m of ["easy", "advanced"]) {
     $("count-" + m).textContent = `${DATA.available[m].length} of ${DATA.songs[m].length} tunes ready`;
@@ -318,5 +367,5 @@ async function loadSongs() {
   $("warn").hidden = !none;
   if (none) $("warn").textContent = "No audio yet — run:  python3 download.py";
 }
+loadSongs();   // start fetching the song list first; effects (WebGL etc.) can be slow to initialise
 FX.init();
-loadSongs();

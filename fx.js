@@ -14,7 +14,7 @@
   const g = window.gsap;
   if (window.SplitText) g.registerPlugin(window.SplitText);
   const REDUCE = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const GOLD = ["#ffcf40", "#ff9f1c", "#ff2e88", "#fff3d6", "#14d3c0"];
+  const GOLD = ["#ffcf40", "#ff4040", "#2fd37a", "#ffffff", "#ff9f1c"];
   g.defaults({ overwrite: "auto" });
 
   // ---------- SplitText effects (presets from the React Bits SplitText component) ----------
@@ -210,7 +210,7 @@
     // aurora backdrop
     const host = $("aurora");
     if (host && window.createAurora) {
-      FX.aurora = window.createAurora(host, { colorStops: ["#ff9f1c", "#ff2e88", "#ffcf40", "#ff6b1a"], amplitude: 1.15, blend: 0.6, speed: 0.7,
+      FX.aurora = window.createAurora(host, { colorStops: ["#2fd37a", "#ff4040", "#ffcf40", "#1f9d5c"], amplitude: 1.15, blend: 0.6, speed: 0.7,
         height: 0.42, glow: 0.7, brightness: 0.95, layers: 2, direction: "bottom", opacity: 0.9, dpr: 1.25 });
       if (!FX.aurora) host.remove();
     }

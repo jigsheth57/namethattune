@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const SID = q.get("s"), KEY = q.get("k");
 let seenFirst = false, st = null, lastRound = -1, lastSeq = 0, fails = 0, tvAlive = true, busyRound = -1;
+let es = null, esAt = Date.now(), tryAt = 0, linkOk = true, sendFail = false;   // esAt = last message from the server, tryAt = last (re)connect attempt
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 function banner(msg) { $("banner").hidden = !msg; $("banner").textContent = msg || ""; }
@@ -71,7 +72,7 @@ function render() {
   }
   if (!st.last) lastSeq = 0;
   seenFirst = true;
-  banner(!tvAlive ? "⚠️ The game screen isn't responding…" : fails > 3 ? "⚠️ Lost connection — retrying…" : "");
+  banner(sendFail ? "⚠️ Couldn't reach the game — tap again" : !linkOk || fails > 3 ? "⚠️ Reconnecting…" : !tvAlive ? "⚠️ The game screen isn't responding…" : "");
 }
 let toastT;
 function toast(msg, skip) { const t = $("toast"); t.textContent = msg; t.className = "toast" + (skip ? " skip" : ""); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 1300); }
@@ -79,18 +80,57 @@ function toast(msg, skip) { const t = $("toast"); t.textContent = msg; t.classNa
 async function poll() {
   try {
     const r = await fetch(`/api/session/${SID}/state?key=${encodeURIComponent(KEY)}`, { cache: "no-store" });
-    if (r.status === 403) { document.body.innerHTML = "<p style='padding:30px;font-size:20px'>This host link has expired.<br>Start a new game and scan its QR code again.</p>"; return; }
+    if (r.status === 403) return expired();
     const j = await r.json(); fails = 0; tvAlive = j.tvAlive; st = j.state; render();
   } catch (e) { fails++; render(); }
   setTimeout(poll, 500);
 }
 
+// ---- live connection: one Server-Sent Events stream (auto-reconnects; the watchdog covers silent drops) ----
+const expired = () => { document.body.innerHTML = "<p style='padding:30px;font-size:20px'>This host link has expired.<br>Start a new game and scan its QR code again.</p>"; };
+function closeStream() { if (es) { es.close(); es = null; } }
+function connectStream() {
+  closeStream(); tryAt = Date.now();
+  es = new EventSource(`/api/session/${SID}/stream?key=${encodeURIComponent(KEY)}`);
+  es.addEventListener("state", (e) => {
+    esAt = Date.now(); fails = 0; linkOk = true;
+    const j = JSON.parse(e.data); tvAlive = j.tvAlive; st = j.state; render();
+  });
+}
+async function watchStream() {
+  const silent = Date.now() - esAt > 8000;
+  if (silent !== !linkOk) { linkOk = !silent; render(); }
+  if (es && es.readyState !== 2 && !silent) return;
+  if (Date.now() - tryAt < (es && es.readyState === 2 ? 1900 : 6000)) return;      // don't hammer a server that's down
+  if (es && es.readyState === 2) {                        // permanent error: expired link, or the server is down?
+    try { const r = await fetch(`/api/session/${SID}/state?key=${encodeURIComponent(KEY)}`, { cache: "no-store" }); if (r.status === 403) return expired(); } catch (e) {}
+  }
+  connectStream();
+}
+const tmo = (ms) => { const ac = new AbortController(); setTimeout(() => ac.abort(), ms); return ac.signal; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);   // crypto.randomUUID needs https
+// POST a command and retry until the server acknowledges it. The same cid on every retry lets the server drop duplicates.
+async function post(body, still = () => true, tries = 8) {
+  for (let i = 0; i < tries && still(); i++) {
+    try {
+      const r = await fetch(`/api/session/${SID}/cmd?key=${encodeURIComponent(KEY)}`, { method: "POST", body: JSON.stringify(body), signal: tmo(3000) });
+      if (r.ok) return true;
+      if (r.status === 403 || r.status === 400) return false;       // not worth retrying
+    } catch (e) { /* timeout / offline: retry */ }
+    await sleep(Math.min(300 * 2 ** i, 2000));
+  }
+  return false;
+}
 async function send(cmd) {
   if (!st) return;
-  if (cmd === "team1" || cmd === "team2" || cmd === "skip") { busyRound = st.round; render(); }   // lock until the next tune arrives
+  const round = st.round, scoring = cmd === "team1" || cmd === "team2" || cmd === "skip";
+  if (scoring) { busyRound = round; render(); }           // lock until the next tune arrives
   if (navigator.vibrate) navigator.vibrate(cmd === "skip" ? 20 : 40);
-  try { await fetch(`/api/session/${SID}/cmd?key=${encodeURIComponent(KEY)}`, { method: "POST", body: JSON.stringify({ cmd, round: st.round }) }); }
-  catch (e) { busyRound = -1; banner("⚠️ Couldn't reach the game — try again"); }
+  sendFail = false;
+  const ok = await post({ cmd, round, cid: newId() }, () => !scoring || !st || st.round === round);
+  if (!ok && scoring && st && st.round === round) { busyRound = -1; sendFail = true; render(); setTimeout(() => { sendFail = false; render(); }, 3000); }
+  else if (!ok && !scoring) { sendFail = true; render(); setTimeout(() => { sendFail = false; render(); }, 3000); }
 }
 $("b1").onclick = () => send("team1"); $("b2").onclick = () => send("team2");
 $("bskip").onclick = () => send("skip"); $("breplay").onclick = () => send("replay");
@@ -98,6 +138,11 @@ $("bpause").onclick = () => send("pause"); $("bstart").onclick = () => send("sta
 
 if (!SID || !KEY) document.body.innerHTML = "<p style='padding:30px;font-size:20px'>Scan the QR code shown on the game screen to join as host.</p>";
 else {
-  poll();
+  if (typeof EventSource === "function") {
+    connectStream(); setInterval(watchStream, 2000);
+    setInterval(() => post({ cmd: "ping" }, () => true, 1), 4000);       // keeps the TV's "host connected" light on
+    window.addEventListener("online", watchStream);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { esAt = 0; watchStream(); } });
+  } else poll();                                                          // very old browser: polling fallback
   if (navigator.wakeLock) { const lock = () => navigator.wakeLock.request("screen").catch(() => {}); lock(); document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && lock()); }
 }

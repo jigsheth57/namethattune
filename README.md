@@ -14,6 +14,8 @@ and it runs entirely on your own computer — no accounts, no internet needed on
 |---|---|
 | ![Lobby](docs/lobby.png) | <img src="docs/host-phone.png" width="260"> |
 
+📖 **New here? Read the [User Guide](USER_GUIDE.md)** — step-by-step install, hosting with your phone, how to play, and troubleshooting.
+
 ## Purpose
 - Fun, fast-paced trivia for Bollywood music fans of the 1990s, 2000s and 2010s.
 - One person is the **host** (runs the keyboard/mouse); everyone else plays in two teams.
